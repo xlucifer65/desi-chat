@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>DesiChat — Talk to a Random Indian</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ── Landing Screen ──────────────────────────────────────────────── -->
+  <div id="screen-landing" class="screen active">
+    <div class="landing-bg">
+      <div class="mandala mandala-1"></div>
+      <div class="mandala mandala-2"></div>
+    </div>
+    <div class="landing-card">
+      <div class="logo">
+        <span class="logo-icon">🇮🇳</span>
+        <span class="logo-text">DesiChat</span>
+      </div>
+      <p class="tagline">Talk to a random Indian. No login. No BS.</p>
+
+      <div class="gender-section">
+        <label class="name-label">I am a...</label>
+        <div class="gender-cards">
+          <button class="gender-card" id="gender-male" data-gender="male">
+            <span class="gender-icon">♂</span>
+            <span>Male</span>
+          </button>
+          <button class="gender-card" id="gender-female" data-gender="female">
+            <span class="gender-icon">♀</span>
+            <span>Female</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="name-section">
+        <label class="name-label" for="name-input">What should we call you?</label>
+        <div class="name-input-wrap">
+          <span class="name-prefix">👤</span>
+          <input
+            type="text"
+            id="name-input"
+            class="name-input"
+            placeholder="Enter your name or nickname..."
+            maxlength="20"
+            autocomplete="off"
+          />
+        </div>
+        <p class="name-hint">Max 20 characters. No real name needed.</p>
+      </div>
+
+      <button class="btn btn-primary btn-large" id="btn-start">
+        Start Chatting
+      </button>
+      <p class="disclaimer">18+ only &nbsp;·&nbsp; Be respectful &nbsp;·&nbsp; No sharing personal info</p>
+    </div>
+  </div>
+
+  <!-- ── Chat Screen ──────────────────────────────────────────────────── -->
+  <div id="screen-chat" class="screen">
+    <div class="chat-layout">
+
+      <!-- Sidebar -->
+      <aside class="sidebar">
+        <div class="logo small">
+          <span class="logo-icon">🇮🇳</span>
+          <span class="logo-text">DesiChat</span>
+        </div>
+        <div class="online-pill" id="online-count">
+          <span class="dot"></span> <span id="online-num">—</span> online
+        </div>
+        <div class="name-card">
+          <p class="name-card-label">You</p>
+          <p class="name-card-value" id="sidebar-myname">—</p>
+          <p class="name-card-gender" id="sidebar-mygender"></p>
+        </div>
+        <div class="name-card stranger">
+          <p class="name-card-label">Stranger</p>
+          <p class="name-card-value" id="sidebar-strangername">—</p>
+          <p class="name-card-gender" id="sidebar-strangergender"></p>
+        </div>
+        <div class="sidebar-actions">
+          <button class="btn btn-skip" id="btn-skip">⏭ Next</button>
+          <button class="btn btn-stop" id="btn-stop">✕ Stop</button>
+        </div>
+        <p class="sidebar-tip">💡 Be yourself. Have fun!</p>
+      </aside>
+
+      <!-- Chat Area -->
+      <main class="chat-main">
+        <div class="chat-header">
+          <div class="status-bar">
+            <span class="status-dot" id="status-dot"></span>
+            <span id="status-text">Connecting...</span>
+          </div>
+          <div class="stranger-name-bar" id="stranger-name-bar"></div>
+        </div>
+
+        <div class="messages" id="messages"></div>
+
+        <div class="typing-indicator" id="typing-indicator">
+          <span></span><span></span><span></span>
+        </div>
+
+        <!-- Mobile-only action bar (Next / Stop) -->
+        <div class="mobile-action-bar">
+          <button class="btn btn-skip" id="btn-skip-mob">⏭ Next</button>
+          <button class="btn btn-stop" id="btn-stop-mob">✕ Stop</button>
+        </div>
+
+        <div class="chat-input-area">
+          <div class="warn-bar" id="warn-bar"></div>
+          <div class="input-row">
+            <textarea
+              id="msg-input"
+              placeholder="Message..."
+              rows="1"
+              maxlength="300"
+            ></textarea>
+            <button class="btn btn-send" id="btn-send">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path d="M22 2L11 13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                <path d="M22 2L15 22L11 13L2 9L22 2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
+          <p class="char-count" id="char-count">0 / 300</p>
+        </div>
+      </main>
+
+    </div>
+  </div>
+
+  <!-- ── Waiting Screen ───────────────────────────────────────────────── -->
+  <div id="screen-waiting" class="screen">
+    <div class="waiting-card">
+      <div class="spinner"></div>
+      <p class="waiting-text">Finding someone for you...</p>
+      <p class="waiting-sub">Searching across India 🔍</p>
+      <button class="btn btn-stop-search" id="btn-cancel">Cancel</button>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

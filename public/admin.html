@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>DesiChat Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --saffron: #FF9933; --navy: #0f172a; --card: #1e293b; --card2: #263348;
+      --border: #334155; --text: #f1f5f9; --muted: #94a3b8; --green: #4ade80;
+      --red: #f87171; --yellow: #fbbf24;
+    }
+    body { font-family: 'Inter', sans-serif; background: var(--navy); color: var(--text); min-height: 100vh; }
+
+    /* ── Login ── */
+    #login-screen {
+      display: flex; align-items: center; justify-content: center;
+      min-height: 100vh;
+    }
+    .login-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 20px; padding: 40px; width: min(400px, 92vw);
+      text-align: center;
+    }
+    .login-card h1 { font-size: 22px; margin-bottom: 8px; }
+    .login-card p { color: var(--muted); font-size: 14px; margin-bottom: 24px; }
+    .login-card input {
+      width: 100%; background: var(--card2); border: 1px solid var(--border);
+      color: var(--text); border-radius: 10px; padding: 12px 14px;
+      font-family: inherit; font-size: 15px; outline: none; margin-bottom: 12px;
+    }
+    .login-card input:focus { border-color: var(--saffron); }
+    .btn-login {
+      width: 100%; background: linear-gradient(135deg, #FF9933, #e8851a);
+      color: #fff; border: none; border-radius: 10px; padding: 13px;
+      font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer;
+    }
+    .err { color: var(--red); font-size: 13px; margin-top: 8px; }
+
+    /* ── Main ── */
+    #main-screen { display: none; }
+
+    .topbar {
+      background: var(--card); border-bottom: 1px solid var(--border);
+      padding: 14px 24px; display: flex; align-items: center; justify-content: space-between;
+    }
+    .topbar-logo { font-size: 18px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .topbar-logo span { font-size: 22px; }
+    .topbar-right { display: flex; align-items: center; gap: 16px; }
+    .date-picker {
+      background: var(--card2); border: 1px solid var(--border); color: var(--text);
+      border-radius: 8px; padding: 7px 12px; font-family: inherit; font-size: 13px;
+      outline: none; cursor: pointer;
+    }
+    .date-picker:focus { border-color: var(--saffron); }
+    .stat-pill {
+      background: var(--card2); border: 1px solid var(--border);
+      border-radius: 20px; padding: 5px 14px; font-size: 13px; color: var(--muted);
+    }
+    .stat-pill b { color: var(--text); }
+
+    .content { padding: 24px; max-width: 1400px; margin: 0 auto; }
+
+    /* ── Section headings ── */
+    .section-title {
+      font-size: 13px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.06em; color: var(--muted); margin-bottom: 14px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .section-title .badge {
+      background: rgba(255,153,51,0.15); color: var(--saffron);
+      border-radius: 20px; padding: 2px 10px; font-size: 12px;
+    }
+
+    /* ── Tables ── */
+    .table-wrap { overflow-x: auto; margin-bottom: 40px; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th {
+      text-align: left; padding: 10px 14px; font-size: 11px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted);
+      border-bottom: 1px solid var(--border); white-space: nowrap;
+    }
+    td { padding: 12px 14px; border-bottom: 1px solid rgba(51,65,85,0.5); vertical-align: top; }
+    tr:hover td { background: rgba(255,255,255,0.02); }
+    tr.expanded td { background: rgba(255,153,51,0.04); }
+
+    .name-chip {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: var(--card2); border: 1px solid var(--border);
+      border-radius: 6px; padding: 3px 10px; font-size: 13px; font-weight: 500;
+      white-space: nowrap; margin: 2px 2px 2px 0;
+    }
+    .gender-m { color: #60a5fa; }
+    .gender-f { color: #f472b6; }
+
+    .social-chip {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: rgba(255,153,51,0.1); border: 1px solid rgba(255,153,51,0.25);
+      border-radius: 6px; padding: 3px 10px; font-size: 12px;
+      color: var(--saffron); margin: 2px 2px 2px 0; white-space: nowrap;
+    }
+    .platform-icon { font-size: 13px; }
+
+    .msg-count {
+      background: var(--card2); border-radius: 20px; padding: 3px 10px;
+      font-size: 12px; color: var(--muted); font-weight: 600; white-space: nowrap;
+    }
+
+    .btn-expand {
+      background: transparent; border: 1px solid var(--border); color: var(--muted);
+      border-radius: 6px; padding: 5px 12px; font-family: inherit; font-size: 12px;
+      cursor: pointer; transition: all 0.1s;
+    }
+    .btn-expand:hover { border-color: var(--saffron); color: var(--saffron); }
+    .btn-expand.open { border-color: var(--saffron); color: var(--saffron); }
+
+    /* ── Conversation panel ── */
+    .conv-row td { padding: 0; }
+    .conv-panel {
+      padding: 16px 20px; background: var(--card2);
+      border-bottom: 1px solid var(--border);
+    }
+    .conv-messages { display: flex; flex-direction: column; gap: 8px; max-height: 400px; overflow-y: auto; }
+    .conv-messages::-webkit-scrollbar { width: 4px; }
+    .conv-messages::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+    .conv-msg {
+      display: flex; flex-direction: column; gap: 2px;
+    }
+    .conv-msg.me { align-items: flex-end; }
+    .conv-msg.them { align-items: flex-start; }
+    .conv-msg-meta { font-size: 10px; color: var(--muted); padding: 0 4px; }
+    .conv-bubble {
+      max-width: 70%; padding: 8px 14px; border-radius: 14px;
+      font-size: 13px; line-height: 1.5; word-break: break-word;
+    }
+    .conv-msg.me .conv-bubble {
+      background: linear-gradient(135deg, #FF9933, #e8851a); color: #fff;
+      border-bottom-right-radius: 3px;
+    }
+    .conv-msg.them .conv-bubble {
+      background: var(--border); color: var(--text);
+      border-bottom-left-radius: 3px;
+    }
+    .flagged { background: rgba(248,113,113,0.2) !important; border: 1px solid rgba(248,113,113,0.3); }
+
+    /* ── Returning users ── */
+    .returning-chip {
+      background: rgba(251,191,36,0.1); border: 1px solid rgba(251,191,36,0.25);
+      border-radius: 6px; padding: 3px 10px; font-size: 12px;
+      color: var(--yellow); margin: 2px;
+    }
+    .fp-text {
+      font-family: monospace; font-size: 11px; color: var(--muted);
+    }
+
+    .empty { text-align: center; padding: 40px; color: var(--muted); font-size: 14px; }
+
+    @media (max-width: 640px) {
+      .topbar { padding: 12px 16px; flex-wrap: wrap; gap: 8px; }
+      .content { padding: 16px; }
+      td, th { padding: 8px 10px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── Login ─────────────────────────────────────────────────────────── -->
+<div id="login-screen">
+  <div class="login-card">
+    <h1>🔐 DesiChat Admin</h1>
+    <p>Enter your admin token to continue</p>
+    <input type="password" id="token-input" placeholder="Admin token..." />
+    <button class="btn-login" id="btn-login">Access Dashboard</button>
+    <p class="err" id="login-err"></p>
+  </div>
+</div>
+
+<!-- ── Main Dashboard ─────────────────────────────────────────────────── -->
+<div id="main-screen">
+  <div class="topbar">
+    <div class="topbar-logo"><span>🇮🇳</span> DesiChat Admin</div>
+    <div class="topbar-right">
+      <select class="date-picker" id="date-picker"></select>
+      <div class="stat-pill">Chats: <b id="stat-chats">0</b></div>
+      <div class="stat-pill">Socials found: <b id="stat-socials">0</b></div>
+      <div class="stat-pill">Returning: <b id="stat-returning">0</b></div>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- Conversations -->
+    <p class="section-title">
+      Conversations
+      <span class="badge" id="badge-convs">0</span>
+    </p>
+    <div class="table-wrap">
+      <table id="conv-table">
+        <thead>
+          <tr>
+            <th>Time</th>
+            <th>Names</th>
+            <th>Genders</th>
+            <th>Socials Shared</th>
+            <th>Messages</th>
+            <th>Convo</th>
+          </tr>
+        </thead>
+        <tbody id="conv-tbody"></tbody>
+      </table>
+      <div class="empty" id="conv-empty" style="display:none">No conversations yet for this date.</div>
+    </div>
+
+    <!-- Returning Users -->
+    <p class="section-title">
+      Returning Users (same device, different names)
+      <span class="badge" id="badge-returning">0</span>
+    </p>
+    <div class="table-wrap">
+      <table id="ret-table">
+        <thead>
+          <tr>
+            <th>Device Fingerprint</th>
+            <th>Names Used</th>
+            <th>Genders</th>
+            <th>Chat Sessions</th>
+          </tr>
+        </thead>
+        <tbody id="ret-tbody"></tbody>
+      </table>
+      <div class="empty" id="ret-empty" style="display:none">No returning users detected.</div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  let TOKEN = '';
+  const PLATFORM_ICONS = {
+    instagram: '📸', snapchat: '👻', telegram: '✈️',
+    twitter: '🐦', handle: '@', phone: '📱',
+  };
+
+  // ── Login ──────────────────────────────────────────────────────────
+  document.getElementById('btn-login').addEventListener('click', tryLogin);
+  document.getElementById('token-input').addEventListener('keydown', e => {
+    if (e.key === 'Enter') tryLogin();
+  });
+
+  async function tryLogin() {
+    const t = document.getElementById('token-input').value.trim();
+    if (!t) return;
+    const res = await fetch(`/admin/api/logs?token=${encodeURIComponent(t)}&date=${today()}`);
+    if (res.status === 401) {
+      document.getElementById('login-err').textContent = 'Invalid token.';
+      return;
+    }
+    TOKEN = t;
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('main-screen').style.display = 'block';
+    const data = await res.json();
+    populateDatePicker(data.dates || []);
+    render(data);
+  }
+
+  // ── Date picker ────────────────────────────────────────────────────
+  function populateDatePicker(dates) {
+    const sel = document.getElementById('date-picker');
+    sel.innerHTML = '';
+    const allDates = dates.includes(today()) ? dates : [today(), ...dates];
+    allDates.forEach(d => {
+      const opt = document.createElement('option');
+      opt.value = d; opt.textContent = d;
+      if (d === today()) opt.selected = true;
+      sel.appendChild(opt);
+    });
+    sel.addEventListener('change', () => loadDate(sel.value));
+  }
+
+  async function loadDate(date) {
+    const res = await fetch(`/admin/api/logs?token=${encodeURIComponent(TOKEN)}&date=${date}`);
+    render(await res.json());
+  }
+
+  function today() { return new Date().toISOString().split('T')[0]; }
+
+  // ── Render ─────────────────────────────────────────────────────────
+  function render({ conversations = [], returningUsers = [] }) {
+    const totalSocials = conversations.reduce((n, c) => n + (c.socials?.length || 0), 0);
+    document.getElementById('stat-chats').textContent     = conversations.length;
+    document.getElementById('stat-socials').textContent   = totalSocials;
+    document.getElementById('stat-returning').textContent = returningUsers.length;
+    document.getElementById('badge-convs').textContent    = conversations.length;
+    document.getElementById('badge-returning').textContent= returningUsers.length;
+
+    renderConversations(conversations);
+    renderReturning(returningUsers);
+  }
+
+  function renderConversations(convs) {
+    const tbody = document.getElementById('conv-tbody');
+    tbody.innerHTML = '';
+    document.getElementById('conv-empty').style.display = convs.length ? 'none' : 'block';
+
+    convs.forEach((c, i) => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td style="white-space:nowrap;color:var(--muted);font-size:12px">
+          ${fmtTime(c.startedAt)}<br>
+          <span style="font-size:11px">${fmtDuration(c.startedAt, c.endedAt)}</span>
+        </td>
+        <td>${renderNames(c)}</td>
+        <td>${renderGenders(c)}</td>
+        <td>${renderSocials(c.socials)}</td>
+        <td><span class="msg-count">${c.messageCount} msgs</span></td>
+        <td><button class="btn-expand" data-idx="${i}">View</button></td>
+      `;
+      tbody.appendChild(tr);
+
+      // Conversation detail row (hidden by default)
+      const convTr = document.createElement('tr');
+      convTr.className = 'conv-row';
+      convTr.style.display = 'none';
+      const convTd = document.createElement('td');
+      convTd.colSpan = 6;
+      convTd.innerHTML = `<div class="conv-panel">${buildConvPanel(c)}</div>`;
+      convTr.appendChild(convTd);
+      tbody.appendChild(convTr);
+
+      tr.querySelector('.btn-expand').addEventListener('click', function() {
+        const open = convTr.style.display !== 'none';
+        convTr.style.display = open ? 'none' : 'table-row';
+        this.textContent = open ? 'View' : 'Hide';
+        this.classList.toggle('open', !open);
+        tr.classList.toggle('expanded', !open);
+      });
+    });
+  }
+
+  function renderNames(c) {
+    return (c.names || []).map((name, i) => {
+      const fp = c.fingerprints?.[i] || '';
+      const fpTip = fp ? ` title="FP: ${fp}"` : '';
+      return `<span class="name-chip"${fpTip}>${esc(name)}</span>`;
+    }).join('');
+  }
+
+  function renderGenders(c) {
+    return (c.genders || []).map(g => {
+      if (g === 'male')   return `<span class="name-chip gender-m">♂ Male</span>`;
+      if (g === 'female') return `<span class="name-chip gender-f">♀ Female</span>`;
+      return `<span class="name-chip" style="color:var(--muted)">—</span>`;
+    }).join('');
+  }
+
+  function renderSocials(socials) {
+    if (!socials?.length) return '<span style="color:var(--muted);font-size:12px">None</span>';
+    return socials.map(s =>
+      `<span class="social-chip">
+        <span class="platform-icon">${PLATFORM_ICONS[s.platform] || '🔗'}</span>
+        <b>${esc(s.value)}</b>
+        <span style="color:var(--muted);font-size:10px">via ${esc(s.sharedBy)}</span>
+      </span>`
+    ).join('');
+  }
+
+  function buildConvPanel(c) {
+    if (!c.messages?.length) return '<p style="color:var(--muted);font-size:13px">No messages.</p>';
+    const userA = c.messages[0]?.socketId;
+    const msgs = c.messages.map(m => {
+      const side  = m.socketId === userA ? 'me' : 'them';
+      const isFlagged = m.raw !== m.filtered;
+      return `
+        <div class="conv-msg ${side}">
+          <div class="conv-msg-meta">${esc(m.name)} · ${fmtTime(m.timestamp)}</div>
+          <div class="conv-bubble ${isFlagged ? 'flagged' : ''}">
+            ${esc(m.filtered)}
+            ${isFlagged ? '<span style="font-size:10px;opacity:.6"> ⚑ filtered</span>' : ''}
+          </div>
+        </div>`;
+    }).join('');
+    return `<div class="conv-messages">${msgs}</div>`;
+  }
+
+  function renderReturning(users) {
+    const tbody = document.getElementById('ret-tbody');
+    tbody.innerHTML = '';
+    document.getElementById('ret-empty').style.display = users.length ? 'none' : 'block';
+
+    users.forEach(u => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td class="fp-text">${u.fingerprint.slice(0, 18)}…</td>
+        <td>${u.names.map(n => `<span class="returning-chip">${esc(n)}</span>`).join('')}</td>
+        <td>${(u.genders || []).map(g =>
+          g === 'male'   ? '<span class="name-chip gender-m">♂</span>' :
+          g === 'female' ? '<span class="name-chip gender-f">♀</span>' : '—'
+        ).join('')}</td>
+        <td><span class="msg-count">${u.chatCount} sessions</span></td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  // ── Helpers ────────────────────────────────────────────────────────
+  function fmtTime(iso) {
+    if (!iso) return '—';
+    return new Date(iso).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  }
+  function fmtDuration(start, end) {
+    if (!start || !end) return '';
+    const s = Math.round((new Date(end) - new Date(start)) / 1000);
+    if (s < 60) return `${s}s`;
+    return `${Math.floor(s/60)}m ${s%60}s`;
+  }
+  function esc(str) {
+    return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+</script>
+</body>
+</html>
