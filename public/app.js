@@ -95,7 +95,7 @@ socket.on('chat:start', ({ strangerName: sName, strangerGender: sGender }) => {
   const gBadge = sGender && sGender !== 'unset' ? ` · ${genderLabel(sGender)}` : '';
   strangerNameBar.textContent = `${strangerName}${gBadge}`;
 
-  appendSystem(`🙏 You are now connected with ${strangerName}. Say Namaste!`);
+  appendSystem(`You are now connected with ${strangerName}. Say hi! 👋`);
   msgInput.focus();
 });
 

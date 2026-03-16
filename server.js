@@ -280,7 +280,7 @@ io.on('connection', (socket) => {
 // ─── Start ────────────────────────────────────────────────────────────────────
 const PORT = process.env.PORT || 3000;
 server.listen(PORT, () => {
-  console.log(`\n🟢 DesiChat running at http://localhost:${PORT}`);
+  console.log(`\n🟢 Rando running at http://localhost:${PORT}`);
   console.log(`🔐 Admin at http://localhost:${PORT}/admin`);
   console.log(`📁 Logs: ${LOGS_DIR}\n`);
 });
